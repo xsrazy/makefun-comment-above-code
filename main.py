@@ -71,9 +71,19 @@ WINNING_LINE = "If you change line 47, the invoice printer in Ohio stops working
 
 
 def validate_line(line: str) -> None:
-    """Check the line against the competition gate before writing."""
+    """Check the line against the competition gate before writing.
+
+    The gate demands one single line of text, so a newline inside the
+    line is rejected here instead of silently producing a multi-line
+    entry.
+    """
     if not line.strip():
         raise ValueError("entry line must not be only white space")
+    if "\n" in line or "\r" in line:
+        raise ValueError(
+            "entry line must be a single line: it contains a newline "
+            "character, but the gate requires one line of text"
+        )
     if len(line) > MAX_ENTRY_CHARS:
         raise ValueError(
             f"entry line is {len(line)} characters, over the "
